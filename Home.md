@@ -53,19 +53,29 @@ The "echo" command is one of several demo commands in the system.  It just calls
 
 Which also just maps to the system ls command, but in this case the optional flags argument will also be passed through to the call on the machine.
 
-## How else do I talk to it?
+### How else do I talk to it?
 
 I am working on the ControlSurface app for phone/tablet now, which will allow use of mobile device touch interfaces to operate.  I'm also looking at socket interfaces to drive it from within a web browser.  
 
 But any program that can connect to a port on a remote machine and supply commands per the spec below will work just fine!
 
-## What about with a web browser?  
+### What about with a web browser?  
 
-Nope, that's what web servers are for (I'll plug OliWeb, which is a remote project-oriented ultralight web server).  ControlSocket doesn't speak HTTP and doesn't want to.  ControlSocket is pretty happy with its own hyper-minimal command interface.  
+Nope, that's what web servers are for (I'll plug [OliWeb](https://github.com/m2ware/OliWeb), which is a remote project-oriented ultralight web server).  ControlSocket doesn't speak HTTP and doesn't want to.  ControlSocket is pretty happy with its own hyper-minimal command interface.  
 
 ## I have different projects that I'd like to configure/run independent controllers for... can I run more than one on the same host machine?
 
 Sure.  Just use a different port number for each one.
+
+# Installation and Setup
+
+Once you've cloned the repository, go to the source directory and type make.  You will need gcc version 4.7 or greater since I'm using some C++11 features.  If you don't have it, then you can get it via
+
+    sudo apt-get install gcc-4.7
+
+Once it's built, just run it (./ControlSocket) and it will listen on the default port of 8089.  If you want to change this, you can override it in the config.xml which also includes the commands.
+
+The default config file has a number of test services that you can play with.  To add new services, you just need to add a few lines to describe the arguments - see the section on configuration below.
 
 # Interface Specification
 
@@ -152,3 +162,9 @@ Each command can have 0 or more arguments as well.  Arguments (specified by tag 
 # Security
 
 There isn't any!  It's a socket listener sitting on your machine, so any other computer that can connect to your machine from the internet can talk to it and invoke any of the commands that you have configured.  Keep this in mind when deploying your project, especially if you expose it to the outside world.  If this is unappealing, you can either keep it safely tucked away on your intranet or use firewall settings to limit access to that port.  
+
+# Known Issues
+
+* Passing multiple arguments to bash scripts confuses arguments some of the time
+* If you pass in a bad config file, it will show an error message but continue to sit stupidly and listen, incapable of action
+* Not properly capturing execution errors so it passes back "OK" even when there are execution errors on commands
