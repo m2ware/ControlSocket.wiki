@@ -1,8 +1,10 @@
-# ControlSocket
+# ControlSocket Overview
 
 ## What is ControlSocket?
 
 ControlSocket provides a streamlined socket interface for remotely controlling projects via network connections.  Functions are invoked via a simple command interface that can be configured on the host server to do anything you can do on that host system via command line specification.  The configuration XML specifies commands and arguments that can be bound to arguments provided in the inbound interface. 
+
+It is designed with Raspberry Pi projects in mind, but it will run on most any *NIX system including Mac OS-X.  
 
 ## What is is good for?
 
@@ -12,7 +14,12 @@ The ControlSocket interface has a few advantages over a web service interface:
 
 * Client maintains connection to server until disconnecting
 * Interface is very lightweight
-* Mapping of services is very light compared to setting up a web server and mapping REST interfaces or what have you
+* Trivial setup - can be up and running in five minutes
+* Mapping of services is very simple compared to setting up CGI services on a web server
+
+## What can it run on the host machine?
+
+Shell scripts, python code, binaries, other ControlSockets... if you can call it with a command line argument, you can probably set up a ControlSocket service to invoke it remotely.
 
 ## How do I talk to it?
 
@@ -25,15 +32,123 @@ A simple way to test services is to use telnet (connecting to default ControlSoc
 
 On the host machine, you'll see ControlSocket bind to the incoming connection:
 
+    [2016-8-16 22:09:52]  Listening on port 8089...
+    [2016-8-16 22:09:52]  Listening for inbound connections...
+    [2016-8-16 22:09:56]  Binding inbound connection from 192.168.1.107
+
+To use one of the test services, you can type (on the telnet client):
+
+    echo "Hello, world!"
+    OK
+
+(Note the OK below the command - that was sent back from the server indicating success).  On the server side, you'll see:
+
+[2016-8-16 22:25:21]  Executing command:
+[/bin/echo][Hello, world!]
+Hello, world!
+
+The "echo" command is one of several demo commands in the system.  It just calls the system echo command on the host system.  You can also try:
+
+    ls -alt
+
+Which also just maps to the system ls command, but in this case the optional flags argument will also be passed through to the call on the machine.
+
 ## How else do I talk to it?
 
 I am working on the ControlSurface app for phone/tablet now, which will allow use of mobile device touch interfaces to operate.  I'm also looking at socket interfaces to drive it from within a web browser.  
 
 But any program that can connect to a port on a remote machine and supply commands per the spec below will work just fine!
 
+## What about with a web browser?  
+
+Nope, that's what web servers are for (I'll plug OliWeb, which is a remote project-oriented ultralight web server).  ControlSocket doesn't speak HTTP and doesn't want to.  ControlSocket is pretty happy with its own hyper-minimal command interface.  
+
+## I have different projects that I'd like to configure/run independent controllers for... can I run more than one on the same host machine?
+
+Sure.  Just use a different port number for each one.
+
 # Interface Specification
 
-The interface to ControlSocket uses a narrow subset of TCL.
+The interface to ControlSocket uses a narrow subset of TCL ("TCL-like").  
 
 * Every command consists of a list of words
-* The first word indicates the 
+* The first word indicates the command to be invoked 
+* Subsequent words are arguments provided to the command
+* Spaces separate words, unless double quotes are used (in which case all text within the quotes is a "word")
+* Semicolons or carriage returns separate commands
+
+While the interface spec follows TCL syntactic conventions as described above, ControlSocket is not a full-spec TCL implementation (no command substitution or variables or programming constructs - you pretty much just call commands).  
+
+## Special Commands
+
+There are a couple of special commands available that you will not see in the configuration file:
+
+* "quit" will terminate the client session
+* (...more coming soon to provide command and argument metadata)
+
+## Return data
+
+Every command will return one of the following:
+
+---OK - the command completed successfully.
+---ERR [#] - the command resulted in an error
+---NO OP - The command sent does not map to a known service.
+
+## Can it send other data back to the client through the connection?
+
+Currently the answer is "no".  In the future the answer will be "yes", probably by (optionally, defined at the command level) capturing standard out and pushing back through the pipe.  
+
+# Configuration
+
+Configuring services just requires editing the config XML to include new commands.  The default config looks like this:
+
+    <?xml version="1.0" encoding="utf-8" ?>
+
+    <!-- Configuration settings for Control Socket -->
+    <ControlSocket>
+
+    <Configuration>
+        <PortNumber value="8089" />
+    </Configuration>
+
+    <Commands>
+        <Command keyword="gpio_pwm" binary="gpio_pwm" echo="false">
+            <arg order="1" bindOrder="1" name="PinNumber" argString="" />
+            <arg order="2" bindOrder="2" name="PulseTimeUs" argString="" />
+            <arg order="3" bindOrder="3" name="PulseCount" argString="" />
+            <arg order="4" bindOrder="4" name="DutyCycle" argString="" />
+        </Command>
+        <Command keyword="echo" binary="/bin/echo" echo="true">
+            <arg order="1" bindOrder="1" name="FirstString" argString="" />
+        </Command>
+        <Command keyword="ls" binary="ls">
+            <arg order="1" bindOrder="1" name="Flags" argString="" echo="true"/>
+        </Command>
+        <Command keyword="HelloWorld" binary="echo">
+            <arg order="1" name="Dummy" argString="Hello, world!!!" />
+        </Command>
+        <Command keyword="BashTest" binary="/bin/bash">
+            <arg order="1" name="ScriptName" argString="bashTest.sh" />
+            <arg order="2" bindOrder="1" name="arg1" argString=""/>
+            <arg order="3" bindOrder="2" name="arg2" argString=""/>
+                <arg order="4" bindOrder="3" name="arg3" argString=""/>
+            </Command>
+        </Commands>
+    </ControlSocket>
+
+New commands are added to the control block.  Commands have the following attributes:
+
+* keyword - This is the string that will cause the command to be executed when issued from the client machine
+* binary - This is the command line on the host machine that will be called when the command is invoked
+* echo - (coming soon)
+
+Each command can have 0 or more arguments as well.  Arguments (specified by tag arg) have the following attributes:
+
+* order - This is the order on the command line.  These don't have to be sequential, and can start with any number.
+* bindOrder - This dictates which argument (word) in the input command this parameter should bind to.  These must be numbered 1,2,3,...,N where 1 indicates the first (non-command) keyword in the command string.  It is legal to skip values (meaning that there are elements of the command string that will never be bound to command line arguments).  If no bind order is provided, then the argument will still pass its argString as a command line argument.
+* name - This is just a name, it has no functional behavior.
+* argString - This string will be prepended to the corresponding command line argument.  For instance argString="--server=" would prepend the argument with "--server=", attaching the corresponding item from the command list thereafter.   
+
+# Security
+
+There isn't any!  It's a socket listener sitting on your machine, so any other computer that can connect to your machine from the internet can talk to it and invoke any of the commands that you have configured.  Keep this in mind when deploying your project, especially if you expose it to the outside world.  If this is unappealing, you can either keep it safely tucked away on your intranet or use firewall settings to limit access to that port.  
