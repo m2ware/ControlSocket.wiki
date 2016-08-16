@@ -19,9 +19,9 @@ The ControlSocket interface has a few advantages over a web service interface:
 A simple way to test services is to use telnet (connecting to default ControlSocket port of 8089, which you can change to whatever you want it to be).  You'll see telnet connect to your remote server as shown:
 
     pi@raspberrypi ~ $ telnet 192.168.1.106 8089
-Trying 192.168.1.106...
-Connected to 192.168.1.106.
-Escape character is '^]'.
+    Trying 192.168.1.106...
+    Connected to 192.168.1.106.
+    Escape character is '^]'.
 
 On the host machine, you'll see ControlSocket bind to the incoming connection:
 
