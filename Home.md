@@ -8,7 +8,7 @@ It is designed with Raspberry Pi projects in mind, but it will run on most any *
 
 ## What is is good for?
 
-For plenty of applications, a web service interface (OliWeb, or any other CGI-enabled web server) will do just fine.  For applications requiring lower latency or less network overhead, however, web services can be too slow/bloated (all that HTTP header data and what have you).  
+For plenty of applications, a web service interface (such as [OliWeb](https://github.com/m2ware/OliWeb), or any other CGI-enabled web server) will do just fine.  For applications requiring lower latency or less network overhead, however, web services can be too slow/bloated (all that HTTP header data and what have you).  
 
 The ControlSocket interface has a few advantages over a web service interface:
 
