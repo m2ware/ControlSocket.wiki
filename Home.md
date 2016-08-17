@@ -57,7 +57,7 @@ You can execute remote scripts in this same fashion going through telnet:
 
     pi@MyPi ~ $ ./sendCommands.sh | telnet 192.168.1.106 8089
 
-where the command script looks like this:
+where the sendCommand bash script looks like this:
 
     # Wait long enough for telnet to connect to remote server
     sleep 1
