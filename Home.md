@@ -43,9 +43,9 @@ To use one of the test services, you can type (on the telnet client):
 
 (Note the OK below the command - that was sent back from the server indicating success).  On the server side, you'll see:
 
-[2016-8-16 22:25:21]  Executing command:
-[/bin/echo][Hello, world!]
-Hello, world!
+    [2016-8-16 22:25:21]  Executing command:
+    [/bin/echo][Hello, world!]
+    Hello, world!
 
 The "echo" command is one of several demo commands in the system.  It just calls the system echo command on the host system.  You can also try:
 
