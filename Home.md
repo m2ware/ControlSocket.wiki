@@ -123,7 +123,11 @@ The general syntax for commands looks like:
 
     CommandName Arg1 Arg2 ... ArgN
 
-The gpio_pwm command, for instance, is a "straight passthrough" command: the ControlSocket command syntax in this case happens to match the command-line syntax for invocation of the motor utility of the same name.  The args here (gpio pin number, microsecond pulse width at 100% duty cycle, number of pulses, duty cycle) are mapped 1:1 with the command line arguments.  This is not a requirement though - we could just as easily hard-code some of the command line args and remove the corresponding args from the command interface or change the order or what have you.  The configuration is very flexible in terms of how arguments are passed - see the configuration section below for more details.
+The gpio_pwm command, for instance, is a "straight passthrough" command: the ControlSocket command syntax in this case happens to match the command-line syntax for invocation of the motor utility of the same name:
+
+gpio_pwm 21 10000 20 15
+
+The args here (gpio pin number, microsecond pulse width at 100% duty cycle, number of pulses, duty cycle as whole-number percent) are mapped 1:1 with the command line arguments.  This is not a requirement though - we could just as easily hard-code some of the command line args and remove the corresponding args from the command interface or change the order or what have you.  The configuration is very flexible in terms of how arguments are passed - see the configuration section below for more details.
 
 ## Special Commands
 
