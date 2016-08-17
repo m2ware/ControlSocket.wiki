@@ -165,6 +165,5 @@ There isn't any!  It's a socket listener sitting on your machine, so any other c
 
 # Known Issues
 
-* Passing multiple arguments to bash scripts confuses arguments some of the time
 * If you pass in a bad config file, it will show an error message but continue to sit stupidly and listen, incapable of action
 * Not properly capturing execution errors so it passes back "OK" even when there are execution errors on commands
