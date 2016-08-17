@@ -53,6 +53,36 @@ The "echo" command is one of several demo commands in the system.  It just calls
 
 Which also just maps to the system ls command, but in this case the optional flags argument will also be passed through to the call on the machine.
 
+You can execute remote scripts in this same fashion going through telnet:
+
+    myPi>> ./sendCommands.sh | telnet 192.168.1.106 8089
+
+where the command script looks like this:
+
+    # Wait long enough for telnet to connect to remote server
+    sleep 1
+    # Dump some commands into the pipe
+    cat commands.script
+
+The command script then just consists of sequences of commands separated by semicolons or carriage returns.  This is one I wrote to make a pan-tilt camera controller do a little dance.  The command "gpio_pwm" invokes a command line utility of the same name that steers the servo motors (currently found in the OliWeb project, will be breaking that utility out shortly).
+
+    gpio_pwm 20 10000 50 15;
+    gpio_p2m 21 10000 50 15;
+
+    gpio_pwm 20 10000 10 12;
+    gpio_pwm 21 10000 10 18;
+    gpio_pwm 21 10000 10 15;
+    gpio_pwm 20 10000 10 15;
+    gpio_pwm 20 10000 10 18;
+    gpio_pwm 21 10000 10 12;
+    gpio_pwm 20 10000 10 15;
+    gpio_pwm 20 10000 10 12;
+    gpio_pwm 21 10000 10 15;
+    gpio_pwm 21 10000 10 18;
+
+    gpio_pwm 20 10000 30 15;
+    gpio_p2m 21 10000 30 15;
+
 ### How else do I talk to it?
 
 I am working on the ControlSurface app for phone/tablet now, which will allow use of mobile device touch interfaces to operate.  I'm also looking at socket interfaces to drive it from within a web browser.  
