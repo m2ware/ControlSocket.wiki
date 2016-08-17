@@ -55,7 +55,7 @@ Which also just maps to the system ls command, but in this case the optional fla
 
 You can execute remote scripts in this same fashion going through telnet:
 
-    myPi>> ./sendCommands.sh | telnet 192.168.1.106 8089
+    pi@MyPi ~ $ ./sendCommands.sh | telnet 192.168.1.106 8089
 
 where the command script looks like this:
 
