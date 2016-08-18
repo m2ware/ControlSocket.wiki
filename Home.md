@@ -203,6 +203,8 @@ Each command can have 0 or more arguments as well.  Arguments (specified by tag 
 
 There isn't any!  It's a socket listener sitting on your machine, so any other computer that can connect to your machine from the internet can talk to it and invoke any of the commands that you have configured.  Keep this in mind when deploying your project, especially if you expose it to the outside world.  If this is unappealing, you can either keep it safely tucked away on your intranet or use firewall settings to limit access to that port.  
 
+**[UPDATE]  While ControlSocket does not provide any sort of secure communications, there is a git project that can be used to wrap unsecured communications with SSL called [Hitch](https://github.com/varnish/hitch).  I am going to give this a whirl and provide further instructions for folks who want to add SSL for secure comms. **
+
 # Known Issues
 
 * If you pass in a bad config file, it will show an error message but continue to sit stupidly and listen, incapable of action
