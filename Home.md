@@ -99,6 +99,8 @@ Sure.  Just use a different port number for each one.
 
 # Installation and Setup
 
+[Working to eliminate the gcc-4.7 dependency now.  This is working on Mac OSX with vanilla gcc, will verify for RPi shortly since having to up-version gcc is a pain]
+
 Once you've cloned the repository, go to the source directory and type make.  You will need gcc version 4.7 or greater since I'm using some C++11 features.  If you don't have it, then you can get it via
 
     sudo apt-get install gcc-4.7
